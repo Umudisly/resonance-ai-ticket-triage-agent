@@ -1,0 +1,36 @@
+{
+  "ServiceName": "monk-ticket-ui",
+  "SourceConfiguration": {
+    "AutoDeploymentsEnabled": false,
+    "AuthenticationConfiguration": {
+      "AccessRoleArn": "arn:aws:iam::686497713960:role/MonkTicketUiAppRunnerEcrRole"
+    },
+    "ImageRepository": {
+      "ImageIdentifier": "686497713960.dkr.ecr.us-east-1.amazonaws.com/monk-ticket-ui:latest",
+      "ImageRepositoryType": "ECR",
+      "ImageConfiguration": {
+        "Port": "8080",
+        "RuntimeEnvironmentVariables": {
+          "AWS_REGION": "us-east-1",
+          "AWS_DEFAULT_REGION": "us-east-1",
+          "MONK_MODEL": "bedrock_converse:openai.gpt-oss-120b-1:0",
+          "MONK_MEMORY": "memory"
+        }
+      }
+    }
+  },
+  "InstanceConfiguration": {
+    "Cpu": "1 vCPU",
+    "Memory": "2 GB",
+    "InstanceRoleArn": "arn:aws:iam::686497713960:role/MonkTicketUiAppRunnerInstanceRole"
+  },
+  "HealthCheckConfiguration": {
+    "Protocol": "HTTP",
+    "Path": "/health",
+    "Interval": 10,
+    "Timeout": 5,
+    "HealthyThreshold": 1,
+    "UnhealthyThreshold": 5
+  },
+  "AutoScalingConfigurationArn": "arn:aws:apprunner:us-east-1:686497713960:autoscalingconfiguration/monk-ticket-ui-single/1/21ed4a49156248bda518789fad3ffa73"
+}

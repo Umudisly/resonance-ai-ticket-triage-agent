@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Approval Queue</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        .approval-grid { display: grid; gap: 1.25rem; }
+        .approval-card {
+            border: 1px solid #e8e8ee;
+            border-radius: 12px;
+            padding: 1.25rem;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        }
+        .approval-card h2 { font-size: 1.1rem; margin-bottom: .5rem; }
+        .meta { color: #666; font-size: .9rem; margin-bottom: .75rem; }
+        .findings { margin: .5rem 0 1rem 1.1rem; }
+        .findings li { margin-bottom: .35rem; }
+        .approval-card textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: .75rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font: inherit;
+            margin-bottom: .75rem;
+        }
+        .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .actions button {
+            border: none;
+            border-radius: 8px;
+            padding: .55rem 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-approve { background: #1f9d55; color: #fff; }
+        .btn-edit { background: #FF8A47; color: #fff; }
+        .btn-reject { background: #e11d48; color: #fff; }
+        .empty { color: #888; padding: 2rem 0; }
+        .ingest-card {
+            border: 1px solid #e8e8ee;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        }
+        .ingest-card h2 { margin-bottom: 1rem; }
+        .field { margin-bottom: .8rem; }
+        .field label { display: block; font-weight: 600; margin-bottom: .35rem; }
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: .65rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font: inherit;
+        }
+        .field textarea { min-height: 90px; }
+        .btn-submit {
+            border: none;
+            border-radius: 8px;
+            padding: .65rem 1rem;
+            background: #5b4bdb;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .status { margin-top: .75rem; font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="/static/logo.png" alt="Monk Technologies" class="logo" onerror="this.style.display='none'">
+        <h1>Ticket Approval Queue</h1>
+    </header>
+
+    <main>
+        <section class="ingest-card">
+            <h2>Submit a support ticket</h2>
+            <form id="ticket-form" onsubmit="ingestTicket(event)">
+                <div class="field">
+                    <label for="domain">Domain</label>
+                    <select id="domain">
+                        <option value="support">Support</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="subject">Subject</label>
+                    <input id="subject" required value="Cannot log in - MFA loop">
+                </div>
+                <div class="field">
+                    <label for="sender">Sender</label>
+                    <input id="sender" type="email" required value="priya.s@example.com">
+                </div>
+                <div class="field">
+                    <label for="ticket-body">Body</label>
+                    <textarea id="ticket-body" required>Every authenticator code sends me back to the login page.</textarea>
+                </div>
+                <button id="submit-ticket" class="btn-submit" type="submit">Run triage</button>
+                <p id="ingest-status" class="status"></p>
+            </form>
+        </section>
+
+        <h2>Pending approval</h2>
+        <p class="meta">Polling <code>/pending</code> every 5 seconds.</p>
+        <div id="queue" class="approval-grid">
+            <p class="empty">No pending drafts.</p>
+        </div>
+    </main>
+
+    <script>
+        function esc(s) {
+            return String(s ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;');
+        }
+
+        function renderCard(item) {
+            const p = item.payload || {};
+            const draft = p.draft || {};
+            const raw = p.raw || {};
+            const cls = p.classification || {};
+            const findings = Array.isArray(p.findings) ? p.findings : [];
+            const findingHtml = findings.length
+                ? '<ul class="findings">' + findings.map(f =>
+                    `<li>${esc(f.claim || JSON.stringify(f))}</li>`).join('') + '</ul>'
+                : '<p class="meta">No findings.</p>';
+
+            return `
+            <article class="approval-card" id="card-${esc(item.thread_id)}" data-thread="${esc(item.thread_id)}">
+                <h2>${esc(draft.subject || raw.subject || '(no subject)')}</h2>
+                <p class="meta">
+                    ${esc(cls.category || 'uncategorized')} · ${esc(p.severity || 'n/a')}
+                    · from ${esc(raw.sender || 'unknown')}
+                </p>
+                ${findingHtml}
+                <label for="body-${esc(item.thread_id)}"><strong>Draft body</strong></label>
+                <textarea id="body-${esc(item.thread_id)}">${esc(draft.body || '')}</textarea>
+                <div class="actions">
+                    <button class="btn-approve" onclick="decide('${esc(item.thread_id)}', 'approve')">Approve</button>
+                    <button class="btn-edit" onclick="decide('${esc(item.thread_id)}', 'edit')">Save &amp; Approve as Edit</button>
+                    <button class="btn-reject" onclick="decide('${esc(item.thread_id)}', 'reject')">Reject</button>
+                </div>
+            </article>`;
+        }
+
+        async function refreshPending() {
+            try {
+                const res = await fetch('/pending');
+                const items = await res.json();
+                const queue = document.getElementById('queue');
+                if (!items.length) {
+                    queue.innerHTML = '<p class="empty">No pending drafts.</p>';
+                    return;
+                }
+                queue.innerHTML = items.map(renderCard).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function ingestTicket(event) {
+            event.preventDefault();
+            const button = document.getElementById('submit-ticket');
+            const status = document.getElementById('ingest-status');
+            button.disabled = true;
+            status.textContent = 'Running triage and investigation…';
+            const response = await fetch('/ingest', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    domain: document.getElementById('domain').value,
+                    ticket: {
+                        subject: document.getElementById('subject').value,
+                        sender: document.getElementById('sender').value,
+                        body: document.getElementById('ticket-body').value,
+                        attachments: [],
+                    },
+                }),
+            });
+            if (!response.ok) {
+                status.textContent = `Failed: ${await response.text()}`;
+                button.disabled = false;
+                return;
+            }
+            const result = await response.json();
+            status.textContent = `Started ${result.thread_id}. Waiting for draft…`;
+            button.disabled = false;
+            setTimeout(refreshPending, 1000);
+        }
+
+        async function decide(threadId, action) {
+            const textarea = document.getElementById(`body-${threadId}`);
+            const body = {
+                action,
+                edited_body: action === 'edit' ? (textarea ? textarea.value : null) : null,
+            };
+            const res = await fetch(`/approve/${threadId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body),
+            });
+            if (!res.ok) {
+                const err = await res.text();
+                alert(`Approval failed: ${err}`);
+                return;
+            }
+            const result = await res.json();
+            document.getElementById('ingest-status').textContent =
+                action === 'reject'
+                    ? `Ticket ${threadId} rejected.`
+                    : `Ticket ${threadId} approved; sent=${result.sent}.`;
+            const card = document.getElementById(`card-${threadId}`);
+            if (card) card.remove();
+            const queue = document.getElementById('queue');
+            if (queue && !queue.querySelector('.approval-card')) {
+                queue.innerHTML = '<p class="empty">No pending drafts.</p>';
+            }
+        }
+
+        refreshPending();
+        setInterval(refreshPending, 5000);
+    </script>
+</body>
+</html>

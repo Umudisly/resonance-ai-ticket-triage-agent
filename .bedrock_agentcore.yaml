@@ -1,0 +1,62 @@
+default_agent: monk_ticket_triage
+agents:
+  monk_ticket_triage:
+    name: monk_ticket_triage
+    language: python
+    node_version: '20'
+    entrypoint: C:/Users/Slyum/OneDrive/Documents/Resonance-Batch/starter-repo/monk-ticket-triage/deploy/agentcore_entrypoint.py
+    deployment_type: container
+    runtime_type: null
+    platform: linux/arm64
+    container_runtime: none
+    source_path: C:\Users\Slyum\OneDrive\Documents\Resonance-Batch\starter-repo\monk-ticket-triage
+    aws:
+      execution_role: arn:aws:iam::686497713960:role/AmazonBedrockAgentCoreSDKRuntime-us-east-1-ef6ee5cd2c
+      execution_role_auto_create: false
+      account: '686497713960'
+      region: us-east-1
+      ecr_repository: 686497713960.dkr.ecr.us-east-1.amazonaws.com/bedrock-agentcore-monk_ticket_triage
+      ecr_auto_create: false
+      s3_path: null
+      s3_auto_create: false
+      network_configuration:
+        network_mode: PUBLIC
+        network_mode_config: null
+      protocol_configuration:
+        server_protocol: HTTP
+      observability:
+        enabled: true
+      lifecycle_configuration:
+        idle_runtime_session_timeout: 600
+        max_lifetime: null
+    bedrock_agentcore:
+      agent_id: monk_ticket_triage-75iOSI5ZhB
+      agent_arn: arn:aws:bedrock-agentcore:us-east-1:686497713960:runtime/monk_ticket_triage-75iOSI5ZhB
+      agent_session_id: 95606adb-2d9c-41f2-ba92-da899eaa57cc
+    codebuild:
+      project_name: bedrock-agentcore-monk_ticket_triage-builder
+      execution_role: arn:aws:iam::686497713960:role/AmazonBedrockAgentCoreSDKCodeBuild-us-east-1-ef6ee5cd2c
+      source_bucket: bedrock-agentcore-codebuild-sources-686497713960-us-east-1
+    memory:
+      mode: NO_MEMORY
+      memory_id: null
+      memory_arn: null
+      memory_name: null
+      event_expiry_days: 30
+      first_invoke_memory_check_done: false
+      was_created_by_toolkit: false
+    identity:
+      credential_providers: []
+      workload: null
+    aws_jwt:
+      enabled: false
+      audiences: []
+      signing_algorithm: ES384
+      issuer_url: null
+      duration_seconds: 300
+    authorizer_configuration: null
+    request_header_configuration: null
+    oauth_configuration: null
+    api_key_env_var_name: null
+    api_key_credential_provider_name: null
+    is_generated_by_agentcore_create: false

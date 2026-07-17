@@ -1,0 +1,4 @@
+{"id": "TKT-0842", "subject": "MFA codes not working", "body": "Authenticator codes fail after password reset.", "sender": "priya.s@example.com", "received_at": "2026-04-02T08:10:00Z", "resolution": "Cleared browser cookies and re-synced authenticator app."}
+{"id": "TKT-0911", "subject": "Locked out after travel", "body": "Could not log in from hotel WiFi.", "sender": "priya.s@example.com", "received_at": "2026-04-18T16:22:00Z", "resolution": "Verified identity and reset MFA device."}
+{"id": "TKT-0990", "subject": "Duplicate charge after cancellation", "body": "Charged again after cancelling Pro plan.", "sender": "marc.w@example.com", "received_at": "2026-04-29T11:05:00Z", "resolution": "Issued refund and fixed billing schedule."}
+{"id": "TKT-0975", "subject": "PDF export slow", "body": "Large report export timed out.", "sender": "lisa.f@example.com", "received_at": "2026-05-03T14:40:00Z", "resolution": "Suggested CSV export for >1000 rows."}

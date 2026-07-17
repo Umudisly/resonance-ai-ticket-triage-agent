@@ -1,0 +1,12 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 686497713960.dkr.ecr.us-east-1.amazonaws.com
+  build:
+    commands:
+      - docker build -f Dockerfile.apprunner -t 686497713960.dkr.ecr.us-east-1.amazonaws.com/monk-ticket-ui:latest .
+  post_build:
+    commands:
+      - docker push 686497713960.dkr.ecr.us-east-1.amazonaws.com/monk-ticket-ui:latest

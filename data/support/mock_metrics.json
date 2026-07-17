@@ -1,0 +1,14 @@
+{
+  "auth-service": {
+    "errors_per_min": {"current": 18.0, "avg": 2.1, "p95": 9.0, "trend": "up"},
+    "login_success_rate": {"current": 0.91, "avg": 0.99, "p95": 0.995, "trend": "down"}
+  },
+  "billing-service": {
+    "errors_per_min": {"current": 0.4, "avg": 0.3, "p95": 0.8, "trend": "flat"},
+    "refund_queue_depth": {"current": 12.0, "avg": 4.0, "p95": 8.0, "trend": "up"}
+  },
+  "reports-service": {
+    "errors_per_min": {"current": 6.0, "avg": 0.8, "p95": 3.0, "trend": "up"},
+    "export_time_p95_sec": {"current": 45.0, "avg": 12.0, "p95": 30.0, "trend": "up"}
+  }
+}
